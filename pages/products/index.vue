@@ -206,18 +206,34 @@ const availableColors = computed(() => {
   const colors = new Set()
   const all = Array.isArray(products.value) ? products.value : []
   const pool = selectedCategory.value && selectedCategory.value !== 'all'
-    ? all.filter(p => p.category === selectedCategory.value)
+    ? all.filter(p => {
+        const mapped = categoryMap[selectedCategory.value]
+        return mapped ? mapped.includes(p.category) : p.category === selectedCategory.value
+      })
     : all
   pool.forEach(p => p.variants.forEach(v => { if (v.color) colors.add(v.color) }))
   return Array.from(colors).sort()
 })
 
+// Virtual category → real DB category mapping
+const categoryMap = {
+  'bulk-cables':      ['cat6-shielded-bulk', 'cat6-plenum', 'cat6-bulk'],
+  'terminations':     ['rj45-connectors', 'accessories'],
+  'sound-and-security': ['sound-security'],
+  'pallet-deals':     ['pallet-deals'],
+}
+
 const filteredProducts = computed(() => {
   let result = Array.isArray(products.value) ? products.value : []
 
-  // Category filter
+  // Category filter — supports both direct and virtual (mapped) categories
   if (selectedCategory.value && selectedCategory.value !== 'all') {
-    result = result.filter(p => p.category === selectedCategory.value)
+    const mapped = categoryMap[selectedCategory.value]
+    if (mapped) {
+      result = result.filter(p => mapped.includes(p.category))
+    } else {
+      result = result.filter(p => p.category === selectedCategory.value)
+    }
   }
 
   // Search filter

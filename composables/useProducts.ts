@@ -1,5 +1,3 @@
-import productsData from '~/data/products.json'
-
 export interface ProductVariant {
   asin: string
   sku: string
@@ -22,7 +20,8 @@ export interface Product {
 }
 
 export function useProducts() {
-  const products = productsData as Product[]
+  // Shared state across all pages — fetched once, cached client-side
+  const products = useState<Product[]>('products-data', () => [])
 
   const categories = [
     { id: 'all', label: 'All Products' },
@@ -38,20 +37,20 @@ export function useProducts() {
   ]
 
   function getBySlug(slug: string): Product | undefined {
-    return products.find(p => p.slug === slug)
+    return products.value.find(p => p.slug === slug)
   }
 
   function getByCategory(category: string): Product[] {
-    if (!category || category === 'all') return products
-    return products.filter(p => p.category === category)
+    if (!category || category === 'all') return products.value
+    return products.value.filter(p => p.category === category)
   }
 
   function searchProducts(query: string): Product[] {
     const q = query.toLowerCase()
-    return products.filter(p =>
+    return products.value.filter(p =>
       p.title.toLowerCase().includes(q) ||
       p.category.toLowerCase().includes(q) ||
-      p.variants.some(v => v.color.toLowerCase().includes(q))
+      p.variants.some(v => (v.color || '').toLowerCase().includes(q))
     )
   }
 

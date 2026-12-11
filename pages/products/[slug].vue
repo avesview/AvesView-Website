@@ -225,7 +225,12 @@
 const route = useRoute()
 const user = useSupabaseUser()
 const { isApproved } = useProfile()
-const { getBySlug, getCategoryLabel, getPrimaryImage } = useProducts()
+const { products, getBySlug, getCategoryLabel, getPrimaryImage } = useProducts()
+
+// Load products from Supabase (cached 60s at edge)
+await useAsyncData('products-data', () => $fetch<any[]>('/api/products'), {
+  transform: (data) => { products.value = data; return data }
+})
 const { addToCart } = useCart()
 
 const product = computed(() => getBySlug(route.params.slug))

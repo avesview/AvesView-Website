@@ -147,6 +147,11 @@ const user = useSupabaseUser()
 const { profile, isApproved, isPending } = useProfile()
 const { products, categories, getByCategory, searchProducts, getBasePrice } = useProducts()
 
+// Load products from Supabase (cached 60s at edge)
+await useAsyncData('products-data', () => $fetch<any[]>('/api/products'), {
+  transform: (data) => { products.value = data; return data }
+})
+
 const search = ref('')
 const selectedCategory = ref(route.query.category || 'all')
 const filtersOpen = ref(false)

@@ -148,7 +148,7 @@ const { profile, isApproved, isPending } = useProfile()
 const { products, categories, getByCategory, searchProducts, getBasePrice } = useProducts()
 
 // Load products from Supabase (cached 60s at edge)
-await useAsyncData('products-data', () => $fetch<any[]>('/api/products'), {
+await useAsyncData('products-data', () => $fetch('/api/products'), {
   transform: (data) => { products.value = data; return data }
 })
 

@@ -149,7 +149,7 @@ const { products, categories, getByCategory, searchProducts, getBasePrice } = us
 
 // Load products from Supabase (cached 60s at edge)
 const { data: _productsData } = await useAsyncData('supabase-products', () => $fetch('/api/products'))
-if (_productsData.value) products.value = _productsData.value
+if (Array.isArray(_productsData.value)) products.value = _productsData.value
 
 const search = ref('')
 const selectedCategory = ref(route.query.category || 'all')
@@ -204,7 +204,7 @@ watch(() => route.query.category, (val) => {
 
 const availableColors = computed(() => {
   const colors = new Set()
-  const all = products.value
+  const all = Array.isArray(products.value) ? products.value : []
   const pool = selectedCategory.value && selectedCategory.value !== 'all'
     ? all.filter(p => p.category === selectedCategory.value)
     : all
@@ -213,7 +213,7 @@ const availableColors = computed(() => {
 })
 
 const filteredProducts = computed(() => {
-  let result = products.value
+  let result = Array.isArray(products.value) ? products.value : []
 
   // Category filter
   if (selectedCategory.value && selectedCategory.value !== 'all') {

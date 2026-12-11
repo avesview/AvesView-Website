@@ -48,6 +48,6 @@ export default defineCachedEventHandler(async () => {
   }))
 }, {
   maxAge: 60,
-  name: 'products',
+  name: 'products-v2',
   getKey: () => 'all',
 })

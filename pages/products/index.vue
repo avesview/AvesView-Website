@@ -204,15 +204,16 @@ watch(() => route.query.category, (val) => {
 
 const availableColors = computed(() => {
   const colors = new Set()
+  const all = products.value
   const pool = selectedCategory.value && selectedCategory.value !== 'all'
-    ? products.filter(p => p.category === selectedCategory.value)
-    : products
+    ? all.filter(p => p.category === selectedCategory.value)
+    : all
   pool.forEach(p => p.variants.forEach(v => { if (v.color) colors.add(v.color) }))
   return Array.from(colors).sort()
 })
 
 const filteredProducts = computed(() => {
-  let result = products
+  let result = products.value
 
   // Category filter
   if (selectedCategory.value && selectedCategory.value !== 'all') {
@@ -227,7 +228,7 @@ const filteredProducts = computed(() => {
       p.variants.some(v =>
         (v.color || '').toLowerCase().includes(q) ||
         (v.length || '').toLowerCase().includes(q) ||
-        v.sku.toLowerCase().includes(q)
+        (v.sku || '').toLowerCase().includes(q)
       )
     )
   }

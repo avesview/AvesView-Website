@@ -1,12 +1,5 @@
-import { createClient } from '@supabase/supabase-js'
-
 export default defineCachedEventHandler(async (event) => {
-  const config = useRuntimeConfig()
-
-  const supabase = createClient(
-    config.public.supabaseUrl,
-    config.supabaseServiceKey
-  )
+  const supabase = await serverSupabaseServiceRole(event)
 
   const { data: productRows, error: productErr } = await supabase
     .from('products')
@@ -39,7 +32,7 @@ export default defineCachedEventHandler(async (event) => {
     })
   }
 
-  return (productRows || []).map(p => ({
+  return (productRows || []).map((p: any) => ({
     id: p.id,
     slug: p.slug,
     title: p.title,
@@ -48,7 +41,7 @@ export default defineCachedEventHandler(async (event) => {
     variants: variantsByProduct[p.id] || [],
   }))
 }, {
-  maxAge: 60,       // Cache for 60 seconds at the edge
+  maxAge: 60,
   name: 'products',
   getKey: () => 'all',
 })

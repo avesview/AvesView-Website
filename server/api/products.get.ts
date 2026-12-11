@@ -1,5 +1,12 @@
-export default defineCachedEventHandler(async (event) => {
-  const supabase = await serverSupabaseServiceRole(event)
+import { createClient } from '@supabase/supabase-js'
+
+export default defineCachedEventHandler(async () => {
+  const config = useRuntimeConfig()
+
+  const supabase = createClient(
+    config.public.supabaseUrl as string,
+    config.public.supabaseKey as string
+  )
 
   const { data: productRows, error: productErr } = await supabase
     .from('products')
@@ -15,7 +22,6 @@ export default defineCachedEventHandler(async (event) => {
 
   if (variantErr) throw createError({ statusCode: 500, message: variantErr.message })
 
-  // Group variants by product_id
   const variantsByProduct: Record<string, any[]> = {}
   for (const v of (variantRows || [])) {
     if (!variantsByProduct[v.product_id]) variantsByProduct[v.product_id] = []

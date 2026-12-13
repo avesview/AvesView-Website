@@ -117,46 +117,28 @@ async function submitForm() {
   error.value = ''
 
   try {
-    // Create Supabase auth user
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email: form.email,
-      password: form.password,
-      options: {
-        data: {
-          contact_name: form.contactName,
-          company_name: form.companyName,
-        }
-      }
-    })
-
-    if (authError) throw authError
-
-    // Create profile
-    const { error: profileError } = await supabase.from('profiles').insert({
-      id: authData.user.id,
-      email: form.email,
-      contact_name: form.contactName,
-      company_name: form.companyName,
-      phone: form.phone,
-      business_type: form.businessType,
-      ein: form.ein,
-      status: 'pending',
-      role: 'customer',
-    })
-
-    if (profileError) throw profileError
-
-    // Trigger notification (server-side)
-    await $fetch('/api/auth/notify-registration', {
+    // Create user server-side (admin API — no confirmation email)
+    await $fetch('/api/auth/register', {
       method: 'POST',
       body: {
+        email: form.email,
+        password: form.password,
         contactName: form.contactName,
         companyName: form.companyName,
-        email: form.email,
+        phone: form.phone,
+        businessType: form.businessType,
+        ein: form.ein,
       }
     })
 
-    // Redirect to account page — member sees PENDING APPROVAL banner
+    // Auto sign-in immediately
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: form.email,
+      password: form.password,
+    })
+    if (signInError) throw signInError
+
+    // Redirect to member portal — pending approval screen
     await navigateTo('/account')
   } catch (err) {
     error.value = err.message || 'An error occurred. Please try again.'

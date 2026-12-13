@@ -54,6 +54,7 @@
 </template>
 
 <script setup>
+definePageMeta({ layout: 'member' })
 const user = useSupabaseUser()
 const supabase = useSupabaseClient()
 const router = useRouter()

@@ -156,7 +156,8 @@ async function submitForm() {
       }
     })
 
-    submitted.value = true
+    // Redirect to account page — member sees PENDING APPROVAL banner
+    await navigateTo('/account')
   } catch (err) {
     error.value = err.message || 'An error occurred. Please try again.'
   } finally {

@@ -79,10 +79,6 @@
 <script setup>
 definePageMeta({ layout: 'admin' })
 
-const supabase = useSupabaseClient()
-const user = useSupabaseUser()
-const router = useRouter()
-
 const registrations = ref([])
 const loading = ref(true)
 const activeTab = ref('all')
@@ -102,35 +98,20 @@ const filteredRegistrations = computed(() => {
 
 async function loadRegistrations() {
   loading.value = true
-  const { data } = await supabase
-    .from('profiles')
-    .select('*')
-    .order('created_at', { ascending: false })
-  registrations.value = data || []
+  try {
+    registrations.value = await $fetch('/api/admin/profiles')
+  } catch (e) {
+    console.error(e)
+  }
   loading.value = false
 }
 
 async function updateStatus(userId, status) {
   actionLoading.value = userId
   try {
-    const { error } = await supabase
-      .from('profiles')
-      .update({ status })
-      .eq('id', userId)
-
-    if (error) throw error
-
-    // Update locally
+    await $fetch('/api/admin/update-status', { method: 'POST', body: { userId, status } })
     const reg = registrations.value.find(r => r.id === userId)
     if (reg) reg.status = status
-
-    // Send notification if approved
-    if (status === 'approved') {
-      await $fetch('/api/admin/approve-user', {
-        method: 'POST',
-        body: { userId }
-      }).catch(() => {})
-    }
   } catch (err) {
     console.error(err)
   } finally {

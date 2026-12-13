@@ -58,7 +58,6 @@
 <script setup>
 definePageMeta({ layout: 'admin' })
 
-const supabase = useSupabaseClient()
 const user = useSupabaseUser()
 const router = useRouter()
 const { profile, isAdmin } = useProfile()
@@ -103,25 +102,18 @@ const stats = computed(() => [
 ])
 
 async function loadData() {
-  const [regData, orderData] = await Promise.all([
-    supabase.from('profiles').select('id, company_name, contact_name, email, status').order('created_at', { ascending: false }).limit(5),
-    supabase.from('orders').select('id, total, status, created_at').order('created_at', { ascending: false }).limit(5),
+  const [allProfiles, allOrders] = await Promise.all([
+    $fetch('/api/admin/profiles'),
+    $fetch('/api/admin/orders'),
   ])
 
-  recentRegistrations.value = regData.data || []
-  recentOrders.value = orderData.data || []
+  recentRegistrations.value = allProfiles.slice(0, 5)
+  recentOrders.value = allOrders.slice(0, 5)
 
-  // Counts
-  const [pendingCount, approvedCount, ordersAll] = await Promise.all([
-    supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-    supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'approved'),
-    supabase.from('orders').select('total'),
-  ])
-
-  counts.value.pending = pendingCount.count || 0
-  counts.value.approved = approvedCount.count || 0
-  counts.value.orders = ordersAll.data?.length || 0
-  counts.value.revenue = (ordersAll.data || []).reduce((sum, o) => sum + (o.total || 0), 0)
+  counts.value.pending = allProfiles.filter(p => p.status === 'pending').length
+  counts.value.approved = allProfiles.filter(p => p.status === 'approved').length
+  counts.value.orders = allOrders.length
+  counts.value.revenue = allOrders.reduce((sum, o) => sum + (o.total || 0), 0)
 }
 
 onMounted(() => loadData())

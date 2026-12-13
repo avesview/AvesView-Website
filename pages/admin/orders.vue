@@ -62,22 +62,19 @@
 <script setup>
 definePageMeta({ layout: 'admin' })
 
-const supabase = useSupabaseClient()
 const orders = ref([])
 const loading = ref(true)
 
 async function loadOrders() {
   loading.value = true
-  const { data } = await supabase
-    .from('orders')
-    .select('*, profiles(company_name, contact_name, email)')
-    .order('created_at', { ascending: false })
-  orders.value = data || []
+  try {
+    orders.value = await $fetch('/api/admin/orders')
+  } catch (e) { console.error(e) }
   loading.value = false
 }
 
 async function updateOrderStatus(orderId, status) {
-  await supabase.from('orders').update({ status }).eq('id', orderId)
+  await $fetch('/api/admin/update-order-status', { method: 'POST', body: { orderId, status } })
   const order = orders.value.find(o => o.id === orderId)
   if (order) order.status = status
 }

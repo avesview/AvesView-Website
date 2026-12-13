@@ -24,7 +24,10 @@ export default defineEventHandler(async (event) => {
   })
 
   if (authError) {
-    throw createError({ statusCode: 400, message: authError.message })
+    const msg = authError.message.toLowerCase().includes('already')
+      ? 'An account with this email already exists. Please sign in instead.'
+      : authError.message
+    throw createError({ statusCode: 400, message: msg })
   }
 
   // Insert profile

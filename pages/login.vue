@@ -72,7 +72,7 @@
             <input v-model="rememberMe" type="checkbox" class="rounded border-brand-gray-300 text-brand-red focus:ring-brand-red" />
             Remember me
           </label>
-          <button type="button" class="text-brand-red hover:underline font-medium">Forgot your password?</button>
+          <button type="button" @click="showForgot = true" class="text-brand-red hover:underline font-medium">Forgot your password?</button>
         </div>
 
         <!-- Error -->
@@ -123,6 +123,31 @@
       </div>
 
     </div>
+  <!-- Forgot Password Modal -->
+  <div v-if="showForgot" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center px-4" @click.self="showForgot = false">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6">
+      <div v-if="!forgotSent">
+        <h2 class="text-xl font-black text-brand-black mb-1">Forgot Password?</h2>
+        <p class="text-brand-gray-500 text-sm mb-4">Enter your email and we'll send a reset link.</p>
+        <form @submit.prevent="sendReset" class="space-y-3">
+          <input v-model="forgotEmail" type="email" required placeholder="Your email address" class="w-full border border-brand-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red" />
+          <div v-if="forgotError" class="text-red-600 text-sm">{{ forgotError }}</div>
+          <button type="submit" :disabled="forgotLoading" class="w-full bg-brand-red text-white font-bold py-3 rounded-xl text-sm disabled:opacity-60">
+            {{ forgotLoading ? 'Sending...' : 'Send Reset Link' }}
+          </button>
+          <button type="button" @click="showForgot = false" class="w-full text-brand-gray-400 text-sm py-2">Cancel</button>
+        </form>
+      </div>
+      <div v-else class="text-center py-4">
+        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <h3 class="font-bold text-brand-black mb-1">Check your email</h3>
+        <p class="text-brand-gray-500 text-sm mb-4">If an account exists for <strong>{{ forgotEmail }}</strong>, you'll receive a reset link shortly.</p>
+        <button @click="showForgot = false; forgotSent = false" class="text-brand-red text-sm font-semibold">Close</button>
+      </div>
+    </div>
+  </div>
   </div>
 </template>
 
@@ -140,6 +165,24 @@ const rememberMe = ref(false)
 const showPassword = ref(false)
 const loading = ref(false)
 const error = ref('')
+const showForgot = ref(false)
+const forgotEmail = ref('')
+const forgotLoading = ref(false)
+const forgotError = ref('')
+const forgotSent = ref(false)
+
+async function sendReset() {
+  forgotLoading.value = true
+  forgotError.value = ''
+  try {
+    await $fetch('/api/auth/forgot-password', { method: 'POST', body: { email: forgotEmail.value } })
+    forgotSent.value = true
+  } catch (err) {
+    forgotError.value = 'Something went wrong. Please try again.'
+  } finally {
+    forgotLoading.value = false
+  }
+}
 
 const errorMessages = {
   'missing-token': 'Verification link is missing. Please request a new one.',

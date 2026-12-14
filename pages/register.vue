@@ -11,16 +11,20 @@
       </div>
 
       <div class="card p-8">
-        <!-- Success state -->
+        <!-- Success state — check email -->
         <div v-if="submitted" class="text-center py-8">
-          <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          <div class="w-16 h-16 bg-brand-red/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-brand-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
           </div>
-          <h2 class="text-xl font-bold text-brand-black mb-2">Application Submitted!</h2>
-          <p class="text-brand-gray-500 text-sm">
-            Your wholesale account application is under review. We'll email you at <strong>{{ form.email }}</strong> once approved.
+          <h2 class="text-2xl font-black text-brand-black mb-3">Check your email</h2>
+          <p class="text-brand-gray-500 text-sm leading-relaxed">
+            We sent a verification link to<br/>
+            <strong class="text-brand-black">{{ form.email }}</strong>
           </p>
-          <NuxtLink to="/products" class="btn-primary mt-6 inline-flex">Browse Products</NuxtLink>
+          <p class="text-brand-gray-400 text-xs mt-4">
+            Click the link in the email to verify your address.<br/>After that, your application will be reviewed within 24 hours.
+          </p>
+          <p class="text-brand-gray-400 text-xs mt-6">Didn't get it? Check your spam folder.</p>
         </div>
 
         <!-- Form -->
@@ -131,15 +135,8 @@ async function submitForm() {
       }
     })
 
-    // Auto sign-in immediately
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: form.email,
-      password: form.password,
-    })
-    if (signInError) throw signInError
-
-    // Redirect to member portal — pending approval screen
-    await navigateTo('/account')
+    // Show "check your email" screen — no auto sign-in until verified
+    submitted.value = true
   } catch (err) {
     error.value = err.message || 'An error occurred. Please try again.'
   } finally {

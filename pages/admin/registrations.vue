@@ -26,44 +26,46 @@
       >
         <!-- Row summary — always visible, clickable to expand -->
         <div
-          class="px-4 py-4 flex items-center gap-3 cursor-pointer hover:bg-brand-gray-50 transition-colors"
+          class="px-4 pt-4 pb-3 cursor-pointer hover:bg-brand-gray-50 transition-colors"
           @click="toggleExpand(reg.id)"
         >
-          <!-- Avatar initials -->
-          <div class="w-10 h-10 rounded-full bg-brand-red/10 flex items-center justify-center flex-shrink-0">
-            <span class="text-brand-red font-bold text-sm">{{ initials(reg.contact_name) }}</span>
-          </div>
-
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <p class="font-semibold text-brand-black text-sm">{{ reg.company_name || reg.contact_name }}</p>
-              <span :class="`badge-${reg.status}`">{{ reg.status }}</span>
+          <!-- Top row: avatar + name + status + chevron -->
+          <div class="flex items-start gap-3">
+            <div class="w-11 h-11 rounded-full bg-brand-red/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <span class="text-brand-red font-bold">{{ initials(reg.contact_name) }}</span>
             </div>
-            <p class="text-brand-gray-400 text-xs mt-0.5 truncate">{{ reg.email }} · {{ formatDate(reg.created_at) }}</p>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <p class="font-bold text-brand-black">{{ reg.contact_name || '—' }}</p>
+                <span :class="`badge-${reg.status}`">{{ reg.status }}</span>
+              </div>
+              <p class="text-brand-gray-600 text-sm mt-0.5">{{ reg.company_name || '—' }}</p>
+              <p class="text-brand-gray-400 text-sm mt-0.5">{{ reg.email }}</p>
+              <p class="text-brand-gray-400 text-xs mt-0.5">Applied {{ formatDate(reg.created_at) }}</p>
+            </div>
+            <svg
+              class="w-5 h-5 text-brand-gray-400 flex-shrink-0 mt-1 transition-transform duration-200"
+              :class="expandedId === reg.id ? 'rotate-180' : ''"
+              fill="none" stroke="currentColor" viewBox="0 0 24 24"
+            ><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
           </div>
 
-          <!-- Action buttons (always visible) -->
-          <div class="flex gap-2 flex-shrink-0" @click.stop>
+          <!-- Action buttons below info -->
+          <div class="flex gap-2 mt-3 ml-14" @click.stop>
             <button
               v-if="reg.status !== 'approved'"
               @click="updateStatus(reg.id, 'approved')"
               :disabled="actionLoading === reg.id"
-              class="text-xs font-semibold bg-green-100 text-green-700 hover:bg-green-200 px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+              class="flex-1 text-sm font-semibold bg-green-100 text-green-700 hover:bg-green-200 px-3 py-2 rounded-lg transition-colors disabled:opacity-50"
             >✓ Approve</button>
             <button
               v-if="reg.status !== 'denied'"
               @click="updateStatus(reg.id, 'denied')"
               :disabled="actionLoading === reg.id"
-              class="text-xs font-semibold bg-red-100 text-red-700 hover:bg-red-200 px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+              class="flex-1 text-sm font-semibold bg-red-100 text-red-700 hover:bg-red-200 px-3 py-2 rounded-lg transition-colors disabled:opacity-50"
             >✕ Deny</button>
+            <span v-if="actionLoading === reg.id" class="text-brand-gray-400 text-sm self-center">Saving...</span>
           </div>
-
-          <!-- Expand chevron -->
-          <svg
-            class="w-4 h-4 text-brand-gray-400 flex-shrink-0 transition-transform duration-200"
-            :class="expandedId === reg.id ? 'rotate-180' : ''"
-            fill="none" stroke="currentColor" viewBox="0 0 24 24"
-          ><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
         </div>
 
         <!-- Expanded detail panel -->

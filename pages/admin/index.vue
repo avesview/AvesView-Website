@@ -2,7 +2,14 @@
   <div>
     <!-- Stats -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-      <div v-for="stat in stats" :key="stat.label" class="card p-5">
+      <component
+        :is="stat.link ? 'NuxtLink' : 'div'"
+        :to="stat.link"
+        v-for="stat in stats"
+        :key="stat.label"
+        class="card p-5 block"
+        :class="stat.link ? 'cursor-pointer hover:border-brand-red hover:shadow-md transition-all duration-150' : ''"
+      >
         <div class="flex items-center justify-between mb-3">
           <span class="text-sm text-brand-gray-500">{{ stat.label }}</span>
           <div class="w-8 h-8 bg-brand-red/10 rounded-lg flex items-center justify-center">
@@ -13,7 +20,8 @@
           <span v-if="stat.loading" class="text-brand-gray-300">—</span>
           <span v-else>{{ stat.value }}</span>
         </div>
-      </div>
+        <p v-if="stat.link" class="text-xs text-brand-red mt-2 font-medium">View →</p>
+      </component>
     </div>
 
     <!-- Recent registrations -->
@@ -82,11 +90,13 @@ const stats = computed(() => [
   {
     label: 'Pending Approvals',
     value: counts.value.pending,
+    link: '/admin/registrations?status=pending',
     icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>',
   },
   {
     label: 'Approved Accounts',
     value: counts.value.approved,
+    link: '/admin/registrations?status=approved',
     icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
   },
   {

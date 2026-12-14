@@ -1,11 +1,11 @@
 <template>
   <div>
     <!-- Filter tabs -->
-    <div class="flex gap-2 mb-6">
+    <div class="flex gap-2 mb-6 flex-wrap">
       <button
         v-for="tab in tabs"
         :key="tab.value"
-        @click="activeTab = tab.value"
+        @click="setTab(tab.value)"
         class="px-4 py-2 rounded text-sm font-medium transition-colors"
         :class="activeTab === tab.value ? 'bg-brand-red text-white' : 'bg-white text-brand-gray-600 hover:bg-brand-gray-50 border border-brand-gray-200'"
       >
@@ -14,63 +14,127 @@
       </button>
     </div>
 
-    <!-- Table -->
-    <div class="card overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="bg-brand-gray-50 border-b border-brand-gray-200">
-            <tr>
-              <th class="text-left px-4 py-3 font-semibold text-brand-gray-600">Company / Contact</th>
-              <th class="text-left px-4 py-3 font-semibold text-brand-gray-600">Email</th>
-              <th class="text-left px-4 py-3 font-semibold text-brand-gray-600">Business Type</th>
-              <th class="text-left px-4 py-3 font-semibold text-brand-gray-600">EIN</th>
-              <th class="text-left px-4 py-3 font-semibold text-brand-gray-600">Applied</th>
-              <th class="text-center px-4 py-3 font-semibold text-brand-gray-600">Status</th>
-              <th class="px-4 py-3 font-semibold text-brand-gray-600">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="loading" class="text-center">
-              <td colspan="7" class="px-4 py-8 text-brand-gray-400">Loading...</td>
-            </tr>
-            <tr v-else-if="filteredRegistrations.length === 0" class="text-center">
-              <td colspan="7" class="px-4 py-8 text-brand-gray-400">No registrations found</td>
-            </tr>
-            <tr
-              v-for="reg in filteredRegistrations"
-              :key="reg.id"
-              class="border-b border-brand-gray-50 hover:bg-brand-gray-50"
-            >
-              <td class="px-4 py-3">
-                <p class="font-medium text-brand-black">{{ reg.company_name || '—' }}</p>
-                <p class="text-brand-gray-400 text-xs">{{ reg.contact_name }}</p>
-              </td>
-              <td class="px-4 py-3 text-brand-gray-600">{{ reg.email }}</td>
-              <td class="px-4 py-3 text-brand-gray-600 capitalize">{{ reg.business_type?.replace(/-/g, ' ') || '—' }}</td>
-              <td class="px-4 py-3 font-mono text-brand-gray-500 text-xs">{{ reg.ein || '—' }}</td>
-              <td class="px-4 py-3 text-brand-gray-400 text-xs">{{ formatDate(reg.created_at) }}</td>
-              <td class="px-4 py-3 text-center">
-                <span :class="`badge-${reg.status}`">{{ reg.status }}</span>
-              </td>
-              <td class="px-4 py-3">
-                <div class="flex gap-2">
-                  <button
-                    v-if="reg.status !== 'approved'"
-                    @click="updateStatus(reg.id, 'approved')"
-                    class="text-xs font-medium bg-green-100 text-green-700 hover:bg-green-200 px-2 py-1 rounded transition-colors"
-                    :disabled="actionLoading === reg.id"
-                  >Approve</button>
-                  <button
-                    v-if="reg.status !== 'denied'"
-                    @click="updateStatus(reg.id, 'denied')"
-                    class="text-xs font-medium bg-red-100 text-red-700 hover:bg-red-200 px-2 py-1 rounded transition-colors"
-                    :disabled="actionLoading === reg.id"
-                  >Deny</button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+    <div v-if="loading" class="text-center py-16 text-brand-gray-400">Loading...</div>
+    <div v-else-if="filteredRegistrations.length === 0" class="card p-12 text-center text-brand-gray-400">No registrations found</div>
+
+    <!-- Cards (mobile-friendly, replace table) -->
+    <div v-else class="space-y-3">
+      <div
+        v-for="reg in filteredRegistrations"
+        :key="reg.id"
+        class="card overflow-hidden"
+      >
+        <!-- Row summary — always visible, clickable to expand -->
+        <div
+          class="px-4 py-4 flex items-center gap-3 cursor-pointer hover:bg-brand-gray-50 transition-colors"
+          @click="toggleExpand(reg.id)"
+        >
+          <!-- Avatar initials -->
+          <div class="w-10 h-10 rounded-full bg-brand-red/10 flex items-center justify-center flex-shrink-0">
+            <span class="text-brand-red font-bold text-sm">{{ initials(reg.contact_name) }}</span>
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="font-semibold text-brand-black text-sm">{{ reg.company_name || reg.contact_name }}</p>
+              <span :class="`badge-${reg.status}`">{{ reg.status }}</span>
+            </div>
+            <p class="text-brand-gray-400 text-xs mt-0.5 truncate">{{ reg.email }} · {{ formatDate(reg.created_at) }}</p>
+          </div>
+
+          <!-- Action buttons (always visible) -->
+          <div class="flex gap-2 flex-shrink-0" @click.stop>
+            <button
+              v-if="reg.status !== 'approved'"
+              @click="updateStatus(reg.id, 'approved')"
+              :disabled="actionLoading === reg.id"
+              class="text-xs font-semibold bg-green-100 text-green-700 hover:bg-green-200 px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+            >✓ Approve</button>
+            <button
+              v-if="reg.status !== 'denied'"
+              @click="updateStatus(reg.id, 'denied')"
+              :disabled="actionLoading === reg.id"
+              class="text-xs font-semibold bg-red-100 text-red-700 hover:bg-red-200 px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+            >✕ Deny</button>
+          </div>
+
+          <!-- Expand chevron -->
+          <svg
+            class="w-4 h-4 text-brand-gray-400 flex-shrink-0 transition-transform duration-200"
+            :class="expandedId === reg.id ? 'rotate-180' : ''"
+            fill="none" stroke="currentColor" viewBox="0 0 24 24"
+          ><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+
+        <!-- Expanded detail panel -->
+        <div v-if="expandedId === reg.id" class="border-t border-brand-gray-100 bg-brand-gray-50 px-4 py-5">
+          <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+            <div>
+              <dt class="text-brand-gray-400 text-xs uppercase tracking-wide mb-0.5">Contact Name</dt>
+              <dd class="font-medium text-brand-black">{{ reg.contact_name || '—' }}</dd>
+            </div>
+            <div>
+              <dt class="text-brand-gray-400 text-xs uppercase tracking-wide mb-0.5">Company</dt>
+              <dd class="font-medium text-brand-black">{{ reg.company_name || '—' }}</dd>
+            </div>
+            <div>
+              <dt class="text-brand-gray-400 text-xs uppercase tracking-wide mb-0.5">Email</dt>
+              <dd class="font-medium text-brand-black">
+                <a :href="`mailto:${reg.email}`" class="text-brand-red hover:underline">{{ reg.email }}</a>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-brand-gray-400 text-xs uppercase tracking-wide mb-0.5">Phone</dt>
+              <dd class="font-medium text-brand-black">
+                <a v-if="reg.phone" :href="`tel:${reg.phone}`" class="text-brand-red hover:underline">{{ reg.phone }}</a>
+                <span v-else>—</span>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-brand-gray-400 text-xs uppercase tracking-wide mb-0.5">Business Type</dt>
+              <dd class="font-medium text-brand-black capitalize">{{ reg.business_type?.replace(/-/g, ' ') || '—' }}</dd>
+            </div>
+            <div>
+              <dt class="text-brand-gray-400 text-xs uppercase tracking-wide mb-0.5">EIN / Tax ID</dt>
+              <dd class="font-mono font-medium text-brand-black">{{ reg.ein || '—' }}</dd>
+            </div>
+            <div>
+              <dt class="text-brand-gray-400 text-xs uppercase tracking-wide mb-0.5">Applied</dt>
+              <dd class="font-medium text-brand-black">{{ formatDateLong(reg.created_at) }}</dd>
+            </div>
+            <div>
+              <dt class="text-brand-gray-400 text-xs uppercase tracking-wide mb-0.5">Account Role</dt>
+              <dd class="font-medium text-brand-black capitalize">{{ reg.role || 'customer' }}</dd>
+            </div>
+            <div>
+              <dt class="text-brand-gray-400 text-xs uppercase tracking-wide mb-0.5">Account ID</dt>
+              <dd class="font-mono text-brand-gray-400 text-xs">{{ reg.id }}</dd>
+            </div>
+          </dl>
+
+          <!-- Action bar in detail panel -->
+          <div class="flex gap-3 mt-5 pt-4 border-t border-brand-gray-200">
+            <button
+              v-if="reg.status !== 'approved'"
+              @click="updateStatus(reg.id, 'approved')"
+              :disabled="actionLoading === reg.id"
+              class="btn-primary text-sm py-2 px-5 disabled:opacity-50"
+            >✓ Approve Account</button>
+            <button
+              v-if="reg.status !== 'denied'"
+              @click="updateStatus(reg.id, 'denied')"
+              :disabled="actionLoading === reg.id"
+              class="text-sm font-semibold bg-red-600 text-white hover:bg-red-700 px-5 py-2 rounded-lg transition-colors disabled:opacity-50"
+            >✕ Deny Account</button>
+            <button
+              v-if="reg.status !== 'pending'"
+              @click="updateStatus(reg.id, 'pending')"
+              :disabled="actionLoading === reg.id"
+              class="text-sm font-semibold bg-brand-gray-200 text-brand-gray-700 hover:bg-brand-gray-300 px-5 py-2 rounded-lg transition-colors disabled:opacity-50"
+            >↩ Reset to Pending</button>
+            <span v-if="actionLoading === reg.id" class="text-brand-gray-400 text-sm self-center">Saving...</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -81,8 +145,14 @@ definePageMeta({ layout: 'admin' })
 
 const registrations = ref([])
 const loading = ref(true)
-const activeTab = ref('all')
+const route = useRoute()
+const router = useRouter()
+const activeTab = ref(
+  route.query.status && ['pending', 'approved', 'denied'].includes(route.query.status)
+    ? route.query.status : 'all'
+)
 const actionLoading = ref(null)
+const expandedId = ref(null)
 
 const tabs = computed(() => [
   { value: 'all', label: 'All', count: registrations.value.length },
@@ -96,13 +166,34 @@ const filteredRegistrations = computed(() => {
   return registrations.value.filter(r => r.status === activeTab.value)
 })
 
+function setTab(tab) {
+  activeTab.value = tab
+  expandedId.value = null
+  router.replace({ query: tab === 'all' ? {} : { status: tab } })
+}
+
+function toggleExpand(id) {
+  expandedId.value = expandedId.value === id ? null : id
+}
+
+function initials(name) {
+  if (!name) return '?'
+  return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()
+}
+
+function formatDate(dateStr) {
+  return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
+function formatDateLong(dateStr) {
+  return new Date(dateStr).toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+}
+
 async function loadRegistrations() {
   loading.value = true
   try {
     registrations.value = await $fetch('/api/admin/profiles')
-  } catch (e) {
-    console.error(e)
-  }
+  } catch (e) { console.error(e) }
   loading.value = false
 }
 
@@ -112,15 +203,8 @@ async function updateStatus(userId, status) {
     await $fetch('/api/admin/update-status', { method: 'POST', body: { userId, status } })
     const reg = registrations.value.find(r => r.id === userId)
     if (reg) reg.status = status
-  } catch (err) {
-    console.error(err)
-  } finally {
-    actionLoading.value = null
-  }
-}
-
-function formatDate(dateStr) {
-  return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  } catch (err) { console.error(err) }
+  finally { actionLoading.value = null }
 }
 
 onMounted(() => loadRegistrations())

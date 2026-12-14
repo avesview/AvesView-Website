@@ -37,9 +37,17 @@ export default defineEventHandler(async (event) => {
       { auth: { autoRefreshToken: false, persistSession: false } }
     )
 
-    await supabase.auth.admin.updateUser(userId, { email_confirm: true })
+    // Use REST API directly (sb_secret_ key doesn't support .auth.admin methods)
+    await $fetch(`${config.public.supabaseUrl}/auth/v1/admin/users/${userId}`, {
+      method: 'PUT',
+      headers: {
+        'apikey': config.supabaseServiceKey,
+        'Authorization': `Bearer ${config.supabaseServiceKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: { email_confirm: true },
+    }).catch(e => console.error('confirm email failed:', e.message))
 
-    // Redirect to the verify-email page showing success
     return sendRedirect(event, '/verify-email?verified=1')
   } catch (err) {
     console.error('Verify email error:', err)

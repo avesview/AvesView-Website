@@ -1,4 +1,3 @@
-import { createClient } from '@supabase/supabase-js'
 import { createHmac } from 'crypto'
 
 export default defineEventHandler(async (event) => {
@@ -33,14 +32,18 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, message: 'Signature mismatch — please request a new reset link.' })
     }
 
-    const supabase = createClient(
-      config.public.supabaseUrl,
-      config.supabaseServiceKey,
-      { auth: { autoRefreshToken: false, persistSession: false } }
-    )
+    // Use Supabase Auth REST API directly (admin endpoint)
+    const res = await $fetch(`${config.public.supabaseUrl}/auth/v1/admin/users/${userId}`, {
+      method: 'PUT',
+      headers: {
+        'apikey': config.supabaseServiceKey,
+        'Authorization': `Bearer ${config.supabaseServiceKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: { password },
+    }) as any
 
-    const { error } = await supabase.auth.admin.updateUser(userId, { password })
-    if (error) throw createError({ statusCode: 500, message: error.message })
+    if (res?.error) throw createError({ statusCode: 500, message: res.error.message || 'Failed to update password' })
 
     return { ok: true }
   } catch (err: any) {

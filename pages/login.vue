@@ -1,11 +1,8 @@
 <template>
-  <div class="min-h-screen relative bg-cover bg-center bg-no-repeat" style="background-image: url('/hero-bg-wide.webp');">
+  <div class="min-h-screen bg-cover bg-center bg-no-repeat flex items-center justify-center px-4 py-8" style="background-image: url('/hero-bg-wide.webp');">
     <div class="absolute inset-0 bg-black/50"></div>
-
-    <!-- Scrollable content -->
-    <div class="relative z-10 flex justify-center px-4 py-6 min-h-screen">
     <!-- Card -->
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 self-start mt-2 mb-6">
+    <div class="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl p-6">
 
       <!-- Logo + tagline -->
       <div class="text-center mb-4">
@@ -125,7 +122,6 @@
         </div>
       </div>
 
-    </div>
     </div>
   </div>
 </template>

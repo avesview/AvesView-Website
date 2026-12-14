@@ -42,6 +42,7 @@
               <p class="text-brand-gray-600 text-sm mt-0.5">{{ reg.company_name || '—' }}</p>
               <p class="text-brand-gray-400 text-sm mt-0.5">{{ reg.email }}</p>
               <p class="text-brand-gray-400 text-xs mt-0.5">Applied {{ formatDate(reg.created_at) }}</p>
+              <p v-if="reg.account_number" class="text-brand-gray-400 text-xs mt-0.5 font-mono">{{ formatAccountNumber(reg.account_number) }}</p>
             </div>
             <svg
               class="w-5 h-5 text-brand-gray-400 flex-shrink-0 mt-1 transition-transform duration-200"
@@ -109,8 +110,8 @@
               <dd class="font-medium text-brand-black capitalize">{{ reg.role || 'customer' }}</dd>
             </div>
             <div>
-              <dt class="text-brand-gray-400 text-xs uppercase tracking-wide mb-0.5">Account ID</dt>
-              <dd class="font-mono text-brand-gray-400 text-xs">{{ reg.id }}</dd>
+              <dt class="text-brand-gray-400 text-xs uppercase tracking-wide mb-0.5">Account #</dt>
+              <dd class="font-mono font-bold text-brand-black">{{ formatAccountNumber(reg.account_number) }}</dd>
             </div>
           </dl>
 
@@ -185,6 +186,11 @@ function initials(name) {
 
 function formatDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
+function formatAccountNumber(num) {
+  if (!num) return '—'
+  return 'AC' + String(num).padStart(6, '0')
 }
 
 function formatDateLong(dateStr) {

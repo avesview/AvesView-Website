@@ -69,7 +69,7 @@ export default defineEventHandler(async (event) => {
         subject: 'Verify your email — AvesView Wholesale',
         html: `
           <div style="font-family: Inter, sans-serif; max-width: 560px; margin: 0 auto; padding: 40px 20px; color: #333;">
-            <img src="https://avesview.com/logo.jpg" alt="AvesView" style="height: 48px; margin-bottom: 32px;" />
+            <img src="https://avesview.com/logo.jpg" alt="AvesView" style="height: 32px; margin-bottom: 32px;" />
             <h1 style="font-size: 22px; font-weight: 800; color: #0A0A0A; margin-bottom: 8px;">Verify your email address</h1>
             <p style="color: #666; line-height: 1.6; margin-bottom: 8px;">Hi ${contactName},</p>
             <p style="color: #666; line-height: 1.6; margin-bottom: 32px;">

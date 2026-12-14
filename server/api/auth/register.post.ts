@@ -74,7 +74,7 @@ export default defineEventHandler(async (event) => {
             <p style="color: #666; line-height: 1.6; margin-bottom: 8px;">Hi ${contactName},</p>
             <p style="color: #666; line-height: 1.6; margin-bottom: 32px;">
               Thanks for applying for a wholesale account at AvesView. Click the button below to verify your email. 
-              Once verified, your application will be reviewed — typically within 24 hours.
+              Once verified, your application will be reviewed — typically within minutes to 24 hours.
             </p>
             <a href="${verifyUrl}" style="display: inline-block; background: #CC0000; color: white; text-decoration: none; font-weight: 700; padding: 14px 32px; border-radius: 8px; font-size: 15px;">
               Verify My Email →
@@ -82,9 +82,7 @@ export default defineEventHandler(async (event) => {
             <p style="color: #999; font-size: 13px; margin-top: 32px;">
               This link expires in 24 hours. If you didn't create an account, ignore this email.
             </p>
-            <p style="color: #bbb; font-size: 12px; margin-top: 8px;">
-              Or copy this URL: <a href="${verifyUrl}" style="color: #CC0000;">${verifyUrl}</a>
-            </p>
+
           </div>
         `,
       }

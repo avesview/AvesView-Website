@@ -2,14 +2,14 @@
   <div class="min-h-screen bg-brand-gray-50">
 
     <!-- Mobile top bar -->
-    <div class="lg:hidden bg-brand-black px-4 py-3 flex items-center justify-between sticky top-0 z-40">
+    <div class="lg:hidden bg-white border-b border-brand-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-40">
       <NuxtLink to="/" class="flex items-center gap-2">
         <img src="/logo.jpg" alt="AvesView" class="h-7 object-contain" />
-        <span class="text-white text-sm font-semibold">Admin</span>
+        <span class="text-brand-black text-sm font-semibold">Admin</span>
       </NuxtLink>
       <div class="flex items-center gap-3">
-        <span class="text-brand-gray-400 text-sm">{{ pageTitle }}</span>
-        <button @click="sidebarOpen = !sidebarOpen" class="text-white p-1">
+        <span class="text-brand-gray-500 text-sm">{{ pageTitle }}</span>
+        <button @click="sidebarOpen = !sidebarOpen" class="text-brand-black p-1">
           <svg v-if="!sidebarOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
           <svg v-else class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>

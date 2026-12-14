@@ -17,6 +17,10 @@ export default defineEventHandler(async (event) => {
   const { data: { users } } = await supabase.auth.admin.listUsers()
   const user = users.find(u => u.email?.toLowerCase() === email.toLowerCase())
 
+  if (!user) {
+    throw createError({ statusCode: 404, message: 'No account found with that email address.' })
+  }
+
   if (user) {
     // Generate signed reset token (expires in 1h)
     const expiry = Date.now() + 60 * 60 * 1000

@@ -143,7 +143,7 @@
           <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
         </div>
         <h3 class="font-bold text-brand-black mb-1">Check your email</h3>
-        <p class="text-brand-gray-500 text-sm mb-4">If an account exists for <strong>{{ forgotEmail }}</strong>, you'll receive a reset link shortly.</p>
+        <p class="text-brand-gray-500 text-sm mb-4">A password reset link has been sent to <strong>{{ forgotEmail }}</strong>. Check your inbox.</p>
         <button @click="showForgot = false; forgotSent = false" class="text-brand-red text-sm font-semibold">Close</button>
       </div>
     </div>
@@ -178,7 +178,7 @@ async function sendReset() {
     await $fetch('/api/auth/forgot-password', { method: 'POST', body: { email: forgotEmail.value } })
     forgotSent.value = true
   } catch (err) {
-    forgotError.value = 'Something went wrong. Please try again.'
+    forgotError.value = err?.data?.message || 'Something went wrong. Please try again.'
   } finally {
     forgotLoading.value = false
   }

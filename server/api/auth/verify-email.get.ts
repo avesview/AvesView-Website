@@ -39,20 +39,8 @@ export default defineEventHandler(async (event) => {
 
     await supabase.auth.admin.updateUser(userId, { email_confirm: true })
 
-    // Generate a magic link so the user is signed in automatically
-    const { data: linkData, error: linkError } = await supabase.auth.admin.generateLink({
-      type: 'magiclink',
-      email: (await supabase.auth.admin.getUserById(userId)).data.user?.email || '',
-      options: { redirectTo: `${config.public.siteUrl}/account` }
-    })
-
-    if (linkError || !linkData?.properties?.action_link) {
-      // Fallback: redirect to login with success message
-      return sendRedirect(event, '/login?verified=1')
-    }
-
-    // Redirect through Supabase magic link → auto signs in → lands on /account
-    return sendRedirect(event, linkData.properties.action_link)
+    // Redirect to the verify-email page showing success
+    return sendRedirect(event, '/verify-email?verified=1')
   } catch (err) {
     console.error('Verify email error:', err)
     return sendRedirect(event, '/login?error=verification-failed')

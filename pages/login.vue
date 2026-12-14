@@ -1,19 +1,14 @@
 <template>
-  <div class="min-h-screen relative flex items-center justify-center px-4 py-10">
+  <div class="min-h-screen relative bg-cover bg-center bg-no-repeat" style="background-image: url('/hero-bg-wide.webp');">
+    <div class="absolute inset-0 bg-black/50"></div>
 
-    <!-- Background image -->
-    <div
-      class="absolute inset-0 bg-cover bg-center bg-no-repeat"
-      style="background-image: url('/hero-bg-wide.webp');"
-    >
-      <div class="absolute inset-0 bg-black/50"></div>
-    </div>
-
+    <!-- Scrollable content -->
+    <div class="relative z-10 flex justify-center px-4 py-6 min-h-screen">
     <!-- Card -->
-    <div class="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl p-8">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 self-start mt-2 mb-6">
 
       <!-- Logo + tagline -->
-      <div class="text-center mb-6">
+      <div class="text-center mb-4">
         <NuxtLink to="/">
           <img src="/logo.jpg" alt="AvesView" class="h-12 object-contain mx-auto" />
         </NuxtLink>
@@ -25,8 +20,8 @@
       </div>
 
       <!-- Title -->
-      <div class="text-center mb-6">
-        <h1 class="text-3xl font-black text-brand-black">Wholesale Login</h1>
+      <div class="text-center mb-4">
+        <h1 class="text-2xl font-black text-brand-black">Wholesale Login</h1>
         <p class="text-brand-gray-400 text-sm mt-1">Access your AvesView wholesale account</p>
       </div>
 
@@ -100,7 +95,7 @@
       </form>
 
       <!-- Divider -->
-      <div class="flex items-center gap-3 my-5">
+      <div class="flex items-center gap-3 my-4">
         <div class="flex-1 h-px bg-brand-gray-200"></div>
         <span class="text-sm text-brand-gray-400">New to <strong class="text-brand-black">AvesView?</strong></span>
         <div class="flex-1 h-px bg-brand-gray-200"></div>
@@ -115,7 +110,7 @@
       </NuxtLink>
 
       <!-- Feature icons -->
-      <div class="grid grid-cols-3 gap-2 mt-6 pt-5 border-t border-brand-gray-100">
+      <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-brand-gray-100">
         <div class="text-center">
           <div class="text-brand-red text-2xl mb-1">📦</div>
           <p class="text-xs text-brand-gray-500 font-medium leading-tight">Contractor<br/>Pricing</p>
@@ -130,6 +125,7 @@
         </div>
       </div>
 
+    </div>
     </div>
   </div>
 </template>

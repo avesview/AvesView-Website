@@ -88,7 +88,7 @@ export default defineEventHandler(async (event) => {
 
   <!-- Disclaimer -->
   <tr><td style="padding:0 40px 24px;border-top:1px solid #eee;">
-    <p style="margin:16px 0 0;font-size:13px;color:#555;line-height:1.6;">Any questions? Reply to this email or call <a href="tel:8188558833" style="color:#CC0000;text-decoration:none;">(818) 855-8833</a>.</p>
+    <p style="margin:16px 0 0;font-size:13px;color:#aaa;line-height:1.6;">If you have any questions, our team is happy to help. Contact information is listed below.</p>
   </td></tr>
 
   <!-- Footer -->

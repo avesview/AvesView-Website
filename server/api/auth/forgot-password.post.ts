@@ -63,7 +63,7 @@ export default defineEventHandler(async (event) => {
   </td></tr></table>
 </td></tr>
 <tr><td style="padding:0 40px 24px;border-top:1px solid #eee;">
-  <p style="margin:16px 0 0;font-size:12px;color:#aaa;line-height:1.6;">If you did not request a password reset, you can safely ignore this email. Your password will not change.</p>
+  <p style="margin:16px 0 0;font-size:12px;color:#aaa;line-height:1.6;">If you did not request a password reset, you can safely ignore this email. Your password will not change. Do not reply to this email &mdash; it is unmonitored.</p>
 </td></tr>
 <tr><td style="background:#f9f9f9;padding:20px 40px;text-align:center;border-top:1px solid #eee;">
   <p style="margin:0 0 4px;font-size:13px;"><span style="color:#CC0000;font-weight:600;">&#9742; (818) 855-8833</span>&nbsp;&nbsp;&nbsp;<a href="https://www.avesview.com" style="color:#CC0000;font-weight:600;text-decoration:none;">&#127758; www.avesview.com</a></p>

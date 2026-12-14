@@ -123,7 +123,7 @@ export default defineEventHandler(async (event) => {
 
       <!-- Disclaimer -->
       <tr><td style="padding:0 40px 24px;border-top:1px solid #eee;">
-        <p style="margin:16px 0 0;font-size:12px;color:#aaa;line-height:1.6;">For your security, this verification link expires in 24 hours. If you did not register for an AvesView account, you may safely disregard this email.</p>
+        <p style="margin:16px 0 0;font-size:12px;color:#aaa;line-height:1.6;">For your security, this verification link expires in 24 hours. If you did not register for an AvesView account, you may safely disregard this email. Do not reply to this email &mdash; it is unmonitored.</p>
       </td></tr>
 
       <!-- Footer -->
